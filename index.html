@@ -26,9 +26,10 @@
   .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 500,'GRAD' 0,'opsz' 24}
   .dot-bg{background-image:radial-gradient(circle,#e2e8f0 1px,transparent 1px);background-size:24px 24px}
   .cscroll::-webkit-scrollbar{width:4px}.cscroll::-webkit-scrollbar-thumb{background:#d7dbe7;border-radius:10px}
-  .room-box{position:absolute;border:2px dashed rgba(53,37,205,.5);background:rgba(79,70,229,.07);border-radius:10px;cursor:pointer;transition:.15s}
-  .room-box:hover,.room-box.sel{background:rgba(79,70,229,.17);border-style:solid}
-  .room-label{position:absolute;top:-26px;left:0;padding:3px 8px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(15,23,42,.08)}
+  .room-box{position:absolute;border:2px dashed rgba(53,37,205,.5);background:rgba(79,70,229,.07);border-radius:10px;transition:background .15s,border-color .15s;user-select:none}
+  .room-box:hover{background:rgba(79,70,229,.13)}
+  .room-box.sel{background:rgba(79,70,229,.17);border-style:solid;box-shadow:0 0 0 2px rgba(53,37,205,.15)}
+  .room-label{position:absolute;top:-26px;left:0;padding:3px 8px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(15,23,42,.08);pointer-events:none}
   .pin{position:absolute;width:20px;height:20px;border-radius:9999px;border:3px solid #fff;transform:translate(-50%,-50%);cursor:pointer;box-shadow:0 4px 14px rgba(53,37,205,.35);z-index:20}
   .pin.sel{box-shadow:0 0 0 5px rgba(53,37,205,.2),0 4px 14px rgba(53,37,205,.3)}
   .pin-tip{position:absolute;bottom:130%;left:50%;transform:translateX(-50%);font-size:10px;background:#0f172a;color:#fff;padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;z-index:30}
@@ -101,7 +102,7 @@
               <span class="material-symbols-outlined" style="font-size:42px">upload_file</span>
             </div>
             <h2 class="text-2xl font-bold text-slate-900">Upload your floor plan</h2>
-            <p class="text-sm text-slate-500 mt-2 max-w-md leading-relaxed">Upload any floor plan image. The tool detects room labels via OCR, lists all rooms in the left cart, lets you place pins and assign products, then generates a full quotation.</p>
+            <p class="text-sm text-slate-500 mt-2 max-w-md leading-relaxed">Upload any floor plan image. The tool detects rooms via OCR, lets you <strong>drag &amp; resize</strong> each room zone manually, place pins, assign products, and generate a full quotation.</p>
             <button id="uploadCanvasBtn" class="mt-6 flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-xl font-semibold shadow-lg hover:opacity-90">
               <span class="material-symbols-outlined">cloud_upload</span>Upload Floor Plan
             </button>
@@ -193,41 +194,32 @@
 
 <script>
 const CATALOG = [
-  // FANS
   {id:1,  cat:'Fans',       name:'Designer Ceiling Fan',        price:520,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/19311f792f182fbaff3012b4c6463f777cc4f02f.jpg'},
   {id:2,  cat:'Fans',       name:'5-Blade Ceiling Fan',         price:380,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/70c9e63c913a9a6210349f7178d1df1d6fbfd281.jpg'},
   {id:3,  cat:'Fans',       name:'Bathroom Exhaust Fan',        price:220,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/36735e11252a04b0bd88e92e34bf1f4c21ae43ef.jpg'},
   {id:4,  cat:'Fans',       name:'Ventilation Exhaust Fan',     price:185,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/250c1b44fd354d42dcba6a46b4bb4fd21787c1e5.jpg'},
-  // HEATERS
   {id:5,  cat:'Heaters',    name:'Wall Panel Heater 600W',      price:450,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/9094e3feb7ce5fb005a809d98f863e7fd281976b.jpg'},
   {id:6,  cat:'Heaters',    name:'Infrared Panel Heater',       price:380,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/35358d87500c9d3392147f3cdb9068668cbacaa4.jpg'},
   {id:7,  cat:'Heaters',    name:'Bathroom Heater 250W',        price:320,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/ce3d97872fef7c25ee33d31444d9fc7f2a2d78ea.jpg'},
-  // CHANDELIERS
   {id:8,  cat:'Chandeliers',name:'Crystal Chandelier',          price:1245, img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/9ca97d9b5fe0d1ab68775ae379ae410cf8c63bfb.jpg'},
   {id:9,  cat:'Chandeliers',name:'Linear Glass Chandelier',     price:980,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/e1efc793bfe0996708ae9645fdb62ee870277e42.jpg'},
   {id:10, cat:'Chandeliers',name:'Industrial Pendant Chandelier',price:760, img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/0a84123798189acab310eeb3320df45f9ecdc873.jpg'},
-  // PENDANTS
   {id:11, cat:'Pendants',   name:'Kitchen Island Pendant',      price:340,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/50ee61abcc509eb2e18c62a15b153d2b76c6ff36.jpg'},
   {id:12, cat:'Pendants',   name:'Cone Bar Pendant Light',      price:280,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/d652f3a16e34b0fe3ff1da6e448200e0a139abc0.jpg'},
   {id:13, cat:'Pendants',   name:'Textured Glass Pendant',      price:420,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/8de5c6d3dde70b21a0cc77c45f7ea826910a934c.jpg'},
-  // LAMPS
   {id:14, cat:'Lamps',      name:'RGB LED Floor Lamp',          price:295,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/1fba021626efa43cd2677a8940a89840b9207d1d.jpg'},
   {id:15, cat:'Lamps',      name:'Adjustable Reading Lamp',     price:210,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/38e72a662fe00b73575744ae7432e093a9e167e3.jpg'},
   {id:16, cat:'Lamps',      name:'Slim Black Floor Lamp',       price:380,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/8802a302846acf0b6bc2aa862268f38545f1c44f.jpg'},
   {id:17, cat:'Lamps',      name:'Mushroom Table Lamp',         price:145,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/e97cce1c88f4e6ff3ef9a0a9d3b6b6ba2bd5c36c.jpg'},
   {id:18, cat:'Lamps',      name:'Wood Base Table Lamp',        price:175,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/c8dd7d367bf6aeaa3d222dca8c4fd3cd0d66e3e3.jpg'},
-  // CEILING LIGHTS
   {id:19, cat:'Ceiling',    name:'Recessed LED Downlight 4"',   price:65,   img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/68c7d92a47d8c1eecba90e474997a9e945827686.jpg'},
   {id:20, cat:'Ceiling',    name:'RGBW Recessed Downlight',     price:95,   img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/b35f2a2a9efd24e72368fd15a72e87fe466b2bc6.jpg'},
   {id:21, cat:'Ceiling',    name:'Track Lighting 4-Light',      price:310,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/44a547fdae5d410ccdcedc1540cf9d5f51bf765d.jpg'},
-  // WALL LIGHTS
   {id:22, cat:'Wall',       name:'Modern Wall Sconce',          price:195,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/66f97ce4c4a45322e462f40088e92ca6106244d8.jpg'},
   {id:23, cat:'Wall',       name:'Outdoor Wall Light',          price:245,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/ea2a090c3dfb02d054866a2307afbbb02fc34767.jpg'},
   {id:24, cat:'Wall',       name:'Cage Outdoor Sconce',         price:210,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/b0e87bf7b7a92b9192f29a0b073ae48fb7cae71b.jpg'},
-  // BULBS
   {id:25, cat:'Bulbs',      name:'Smart LED Bulb (6-Pack)',     price:85,   img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/fe2e82b69976b365d92b80b8a954865c2cd658bd.jpg'},
   {id:26, cat:'Bulbs',      name:'Nanoleaf Smart Bulb 4-Pk',   price:120,  img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/7deb49dae55de472017c562d925ba153e5a4116d.jpg'},
-  // LED STRIPS
   {id:27, cat:'Strips',     name:'RGB LED Strip Kit',           price:55,   img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/de020c6d15e75c251b3a889337cf1732543eb466.jpg'},
   {id:28, cat:'Strips',     name:'NeoPixel Digital LED Strip',  price:75,   img:'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/ac895ffbbe5ea88d7cdfbf6c636d7598c3ec0e91.jpg'},
 ];
@@ -360,14 +352,97 @@ function buildFallback(){
 
 function renderAll(){renderRooms();renderPins();renderTexts();renderCart();updateStatus();updateSelUI();}
 
+// ─── ROOM RENDERING WITH DRAG + RESIZE ───────────────────────────────────────
+function getImgRect(){return fImg.getBoundingClientRect();}
+
 function renderRooms(){
   overlayDiv.innerHTML='';
   S.rooms.forEach(room=>{
-    const el=document.createElement('button');
+    const el=document.createElement('div');
     el.className='room-box'+(S.selRoomId===room.id?' sel':'');
-    el.style.cssText=`left:${room.left}%;top:${room.top}%;width:${room.width}%;height:${room.height}%;border-color:${room.color}`;
-    el.innerHTML=`<div class="room-label" style="color:${room.color}">${room.name}</div>`;
-    el.addEventListener('click',e=>{e.stopPropagation();S.selRoomId=room.id;S.selPinIds.clear();renderRooms();renderPins();updateSelUI();});
+    el.setAttribute('data-room-id',room.id);
+    el.style.cssText=`left:${room.left}%;top:${room.top}%;width:${room.width}%;height:${room.height}%;border-color:${room.color};cursor:move`;
+
+    el.innerHTML=`
+      <!-- room label -->
+      <div class="room-label" style="color:${room.color}">${room.name}</div>
+
+      <!-- ✏ rename button (top-right) -->
+      <div class="room-edit-btn" title="Rename room"
+        style="position:absolute;top:3px;right:3px;width:20px;height:20px;background:${room.color};border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.9;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.2)">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 9h8M6.5 1.5l2 2-5 5H1.5v-2l5-5z" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      </div>
+
+      <!-- ↘ resize handle (bottom-right) -->
+      <div class="room-resize-handle" title="Drag to resize"
+        style="position:absolute;bottom:0;right:0;width:16px;height:16px;background:${room.color};opacity:.8;border-radius:3px 0 8px 0;cursor:se-resize;display:flex;align-items:center;justify-content:center;z-index:2">
+        <svg width="9" height="9" viewBox="0 0 9 9"><path d="M1 8l7-7M4 8l4-4M8 5l0 3" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </div>`;
+
+    // ── DRAG (pointerdown on the box body) ──
+    el.addEventListener('pointerdown',e=>{
+      if(e.target.closest('.room-resize-handle')||e.target.closest('.room-edit-btn')) return;
+      e.stopPropagation();
+      S.selRoomId=room.id;S.selPinIds.clear();
+      // highlight immediately
+      overlayDiv.querySelectorAll('.room-box').forEach(b=>b.classList.remove('sel'));
+      el.classList.add('sel');
+      updateSelUI();
+
+      const ir=getImgRect();
+      const ox=e.clientX,oy=e.clientY;
+      const sl=room.left,st=room.top;
+      let moved=false;
+
+      function onMove(ev){
+        moved=true;
+        const dx=(ev.clientX-ox)/ir.width*100;
+        const dy=(ev.clientY-oy)/ir.height*100;
+        room.left=Math.max(0,Math.min(100-room.width, sl+dx));
+        room.top =Math.max(0,Math.min(100-room.height,st+dy));
+        el.style.left=room.left+'%';
+        el.style.top =room.top+'%';
+      }
+      function onUp(){
+        window.removeEventListener('pointermove',onMove);
+        window.removeEventListener('pointerup',onUp);
+        if(moved) renderPins(); // re-sync pins display
+      }
+      window.addEventListener('pointermove',onMove);
+      window.addEventListener('pointerup',onUp);
+    });
+
+    // ── RENAME ──
+    el.querySelector('.room-edit-btn').addEventListener('click',e=>{
+      e.stopPropagation();
+      const n=prompt('Rename room:',room.name);
+      if(n&&n.trim()){room.name=n.trim();renderRooms();renderCart();}
+    });
+
+    // ── RESIZE ──
+    el.querySelector('.room-resize-handle').addEventListener('pointerdown',e=>{
+      e.stopPropagation();e.preventDefault();
+      const ir=getImgRect();
+      const ox=e.clientX,oy=e.clientY;
+      const sw=room.width,sh=room.height;
+
+      function onMove(ev){
+        const dw=(ev.clientX-ox)/ir.width*100;
+        const dh=(ev.clientY-oy)/ir.height*100;
+        room.width =Math.max(8, Math.min(100-room.left, sw+dw));
+        room.height=Math.max(6, Math.min(100-room.top,  sh+dh));
+        el.style.width =room.width+'%';
+        el.style.height=room.height+'%';
+      }
+      function onUp(){
+        window.removeEventListener('pointermove',onMove);
+        window.removeEventListener('pointerup',onUp);
+        renderRooms();
+      }
+      window.addEventListener('pointermove',onMove);
+      window.addEventListener('pointerup',onUp);
+    });
+
     overlayDiv.appendChild(el);
   });
 }
@@ -598,12 +673,9 @@ function quoteHTML(){
           const cat=CATALOG.find(c=>c.id===i.productId)?.cat||'';
           return `<tr class="border-b border-slate-100 hover:bg-slate-50">
             <td class="py-3 pr-4">${i.roomName}</td>
-            <td class="py-3 pr-4">
-              <div class="flex items-center gap-2">
-                <img class="w-7 h-7 rounded object-cover flex-shrink-0" src="${i.img}" loading="lazy" onerror="this.src='https://placehold.co/28x28/f1f5f9/94a3b8?text=?'"/>
-                ${i.name}
-              </div>
-            </td>
+            <td class="py-3 pr-4"><div class="flex items-center gap-2">
+              <img class="w-7 h-7 rounded object-cover flex-shrink-0" src="${i.img}" loading="lazy" onerror="this.src='https://placehold.co/28x28/f1f5f9/94a3b8?text=?'"/>
+              ${i.name}</div></td>
             <td class="py-3 pr-4 text-slate-400 text-xs">${cat}</td>
             <td class="py-3 pr-4">${money(i.price)}</td>
             <td class="py-3 pr-4 text-center font-bold text-primary">${i.qty}</td>
